@@ -14,16 +14,236 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      guests: {
+        Row: {
+          created_at: string
+          dietary: string | null
+          email: string | null
+          full_name: string
+          household: string | null
+          id: string
+          phone: string | null
+          plus_ones: number
+          side: Database["public"]["Enums"]["guest_side"]
+          wedding_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          dietary?: string | null
+          email?: string | null
+          full_name: string
+          household?: string | null
+          id?: string
+          phone?: string | null
+          plus_ones?: number
+          side?: Database["public"]["Enums"]["guest_side"]
+          wedding_id: string
+        }
+        Update: {
+          created_at?: string
+          dietary?: string | null
+          email?: string | null
+          full_name?: string
+          household?: string | null
+          id?: string
+          phone?: string | null
+          plus_ones?: number
+          side?: Database["public"]["Enums"]["guest_side"]
+          wedding_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guests_wedding_id_fkey"
+            columns: ["wedding_id"]
+            isOneToOne: false
+            referencedRelation: "weddings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invitation_guests: {
+        Row: {
+          guest_id: string
+          id: string
+          invitation_id: string
+          opened_at: string | null
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          guest_id: string
+          id?: string
+          invitation_id: string
+          opened_at?: string | null
+          token?: string
+        }
+        Update: {
+          guest_id?: string
+          id?: string
+          invitation_id?: string
+          opened_at?: string | null
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invitation_guests_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "guests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invitation_guests_invitation_id_fkey"
+            columns: ["invitation_id"]
+            isOneToOne: false
+            referencedRelation: "invitations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invitations: {
+        Row: {
+          content: NonNullable<Json>
+          created_at: string
+          id: string
+          published: boolean
+          slug: string
+          template_key: string
+          wedding_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          published?: boolean
+          slug: string
+          template_key?: string
+          wedding_id: string
+        }
+        Update: {
+          content?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          published?: boolean
+          slug?: string
+          template_key?: string
+          wedding_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invitations_wedding_id_fkey"
+            columns: ["wedding_id"]
+            isOneToOne: false
+            referencedRelation: "weddings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rsvps: {
+        Row: {
+          attending: boolean | null
+          guest_id: string
+          id: string
+          meal_choice: string | null
+          message: string | null
+          party_size: number | null
+          responded_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attending?: boolean | null
+          guest_id: string
+          id?: string
+          meal_choice?: string | null
+          message?: string | null
+          party_size?: number | null
+          responded_at?: string
+        }
+        Update: {
+          attending?: boolean | null
+          guest_id?: string
+          id?: string
+          meal_choice?: string | null
+          message?: string | null
+          party_size?: number | null
+          responded_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rsvps_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: true
+            referencedRelation: "guests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      weddings: {
+        Row: {
+          created_at: string
+          id: string
+          partner_one: string
+          partner_two: string
+          planner_id: string
+          status: Database["public"]["Enums"]["wedding_status"]
+          venue_address: string | null
+          venue_map_url: string | null
+          venue_name: string | null
+          wedding_date: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          partner_one: string
+          partner_two: string
+          planner_id?: string
+          status?: Database["public"]["Enums"]["wedding_status"]
+          venue_address?: string | null
+          venue_map_url?: string | null
+          venue_name?: string | null
+          wedding_date?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          partner_one?: string
+          partner_two?: string
+          planner_id?: string
+          status?: Database["public"]["Enums"]["wedding_status"]
+          venue_address?: string | null
+          venue_map_url?: string | null
+          venue_name?: string | null
+          wedding_date?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_public_invitation: {
+        Args: { p_slug: string; p_token?: string }
+        Returns: Json
+      }
+      submit_rsvp: {
+        Args: {
+          p_attending: boolean
+          p_meal: string
+          p_message: string
+          p_party_size: number
+          p_slug: string
+          p_token: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
-      [_ in never]: never
+      guest_side: "partner_one" | "partner_two" | "both"
+      wedding_status: "planning" | "confirmed" | "completed" | "cancelled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +370,9 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      guest_side: ["partner_one", "partner_two", "both"],
+      wedding_status: ["planning", "confirmed", "completed", "cancelled"],
+    },
   },
 } as const
