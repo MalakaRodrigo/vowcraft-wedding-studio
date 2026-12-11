@@ -45,3 +45,10 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## Architecture
+
+- Sign-in page is `/login` (not `/auth`); protected pages live under `src/routes/_authenticated/` whose client-only layout redirects to `/login`. Why: user-specified URL.
+- App chrome (sidebar + top bar) is `src/components/app/app-shell.tsx`, rendered by the `_authenticated` layout. Why: one shell for all planner pages.
+- Public invitations will live at top-level `src/routes/i.$slug.tsx` (SSR, outside the gate). Why: shareable links need SSR head tags.
+- Brand colors/fonts are tokens in `src/styles.css` (`bg-gold`, `shadow-soft`, `font-display`); light theme only. Why: single design source.
